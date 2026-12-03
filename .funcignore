@@ -1,0 +1,13 @@
+.devcontainer/
+.vscode/
+.venv/
+.pytest_cache/
+__pycache__/
+tests/
+local.settings.json
+local.settings.json.example
+README.md
+.git/
+.gitignore
+Dockerfile
+.dockerignore

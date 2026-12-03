@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!fastapi_app.py
+!sdk_app.py
+!sdk_settings.py
+!sdk_tasks.py
+!sdk_worker.py
+!tests/
+tests/**
+!tests/test_durable_integration.py

@@ -1,0 +1,21 @@
+[project]
+name = "aca-function-apps"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "azure-functions>=1.21.0,<2.0.0",
+    "azure-functions-durable>=1.2.4,<2.0.0",
+    "azure-identity>=1.19.0,<2.0.0",
+    "durabletask>=1.13.0,<2.0.0",
+    "durabletask-azuremanaged>=1.13.0,<2.0.0",
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "debugpy>=1.8.0,<2.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "pytest>=8.0.0,<10.0.0",
+    "watchfiles>=1.1.1,<2.0.0",
+]

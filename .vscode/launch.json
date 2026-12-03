@@ -1,0 +1,72 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Functions: Worker",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 9091
+      },
+      "preLaunchTask": "func: host start"
+    },
+    {
+      "name": "Functions: FastAPI",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 9092
+      },
+      "preLaunchTask": "func: asgi host start"
+    },
+    {
+      "name": "SDK: API",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "module": "uvicorn",
+      "args": [
+        "sdk_app:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "7073"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "DTS_HOST_ADDRESS": "dts:8080",
+        "DTS_TASKHUB": "sdk"
+      }
+    },
+    {
+      "name": "SDK: Worker",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "module": "sdk_worker",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "DTS_HOST_ADDRESS": "dts:8080",
+        "DTS_TASKHUB": "sdk"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Functions: FastAPI + worker",
+      "configurations": ["Functions: FastAPI", "Functions: Worker"],
+      "stopAll": true
+    },
+    {
+      "name": "SDK: API + worker",
+      "configurations": ["SDK: API", "SDK: Worker"],
+      "stopAll": true
+    }
+  ]
+}

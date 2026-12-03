@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true;DevelopmentStorageProxyUri=http://azurite",
+    "AzureFunctionsWebHost__hostid": "fastapi-asgi",
+    "DTS_HOST_ADDRESS": "dts:8080",
+    "DTS_TASKHUB": "default",
+    "DTS_AUTHENTICATION": "none"
+  }
+}

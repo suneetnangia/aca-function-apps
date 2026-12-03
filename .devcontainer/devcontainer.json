@@ -1,0 +1,46 @@
+{
+  "name": "Azure Functions + DTS SDK + FastAPI",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/aca-function-apps",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+  "forwardPorts": [7071, 7073, 7074, "dts:8082"],
+  "portsAttributes": {
+    "7071": {
+      "label": "Durable Functions worker",
+      "onAutoForward": "notify"
+    },
+    "7073": {
+      "label": "DTS SDK API (reload)",
+      "onAutoForward": "notify"
+    },
+    "7074": {
+      "label": "FastAPI for Durable Functions",
+      "onAutoForward": "notify"
+    },
+    "8082": {
+      "label": "Durable Task Scheduler dashboard",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "uv sync --locked && if [ ! -f worker_function_app/local.settings.json ]; then if [ -f local.settings.json ]; then cp local.settings.json worker_function_app/local.settings.json; else cp worker_function_app/local.settings.json.example worker_function_app/local.settings.json; fi; fi && if [ ! -f fastapi_function_app/local.settings.json ]; then cp fastapi_function_app/local.settings.json.example fastapi_function_app/local.settings.json; fi",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-python.vscode-pylance",
+        "ms-azuretools.vscode-azurefunctions"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": ["tests"],
+        "azureFunctions.projectLanguage": "Python",
+        "azureFunctions.projectRuntime": "~4",
+        "azureFunctions.pythonVenv": ".venv"
+      }
+    }
+  }
+}

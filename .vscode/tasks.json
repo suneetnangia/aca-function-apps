@@ -1,0 +1,172 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "func: host start",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "func",
+        "start",
+        "--port",
+        "7071",
+        "--address",
+        "0.0.0.0",
+        "--language-worker",
+        "--",
+        "-Xfrozen_modules=off -m debugpy --listen 127.0.0.1:9091"
+      ],
+      "problemMatcher": "$func-python-watch",
+      "isBackground": true,
+      "options": {
+        "cwd": "${workspaceFolder}/worker_function_app"
+      }
+    },
+    {
+      "label": "func: asgi host start",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "func",
+        "start",
+        "--port",
+        "7074",
+        "--address",
+        "0.0.0.0",
+        "--language-worker",
+        "--",
+        "-Xfrozen_modules=off -m debugpy --listen 127.0.0.1:9092"
+      ],
+      "isBackground": true,
+      "problemMatcher": "$func-python-watch",
+      "options": {
+        "cwd": "${workspaceFolder}/fastapi_function_app"
+      }
+    },
+    {
+      "label": "Run Functions locally",
+      "type": "shell",
+      "command": "uv run --locked func start --port 7071 --address 0.0.0.0",
+      "options": {
+        "cwd": "${workspaceFolder}/worker_function_app"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run FastAPI locally",
+      "type": "shell",
+      "command": "uv run --locked func start --port 7074 --address 0.0.0.0",
+      "options": {
+        "cwd": "${workspaceFolder}/fastapi_function_app"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test FastAPI Functions workflow locally",
+      "type": "shell",
+      "command": "uv run --locked python -m pytest tests/test_durable_integration.py -q",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "DURABLE_TEST_BASE_URL": "http://localhost:7074",
+          "ASGI_TEST_BASE_URL": "http://localhost:7074"
+        }
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run SDK API locally",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "uvicorn",
+        "sdk_app:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "7073",
+        "--reload"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "DTS_HOST_ADDRESS": "dts:8080",
+          "DTS_TASKHUB": "sdk",
+          "WATCHFILES_FORCE_POLLING": "true"
+        }
+      },
+      "presentation": {
+        "panel": "dedicated",
+        "group": "sdk"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run SDK worker locally",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "watchfiles",
+        "--filter",
+        "python",
+        "--sigint-timeout",
+        "60",
+        "python -m sdk_worker",
+        "sdk_worker.py",
+        "sdk_tasks.py",
+        "sdk_settings.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "DTS_HOST_ADDRESS": "dts:8080",
+          "DTS_TASKHUB": "sdk",
+          "WATCHFILES_FORCE_POLLING": "true"
+        }
+      },
+      "presentation": {
+        "panel": "dedicated",
+        "group": "sdk"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run SDK locally",
+      "dependsOn": ["Run SDK API locally", "Run SDK worker locally"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test SDK workflow locally",
+      "type": "shell",
+      "command": "uv run --locked python -m pytest tests/test_durable_integration.py -q",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "DURABLE_TEST_BASE_URL": "http://localhost:7073"
+        }
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test API",
+      "type": "shell",
+      "command": "uv run --locked python -m pytest -q",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

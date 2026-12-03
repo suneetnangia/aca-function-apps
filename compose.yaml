@@ -1,0 +1,59 @@
+name: aca-dts-local
+
+services:
+  api:
+    build: .
+    image: aca-dts-sdk:local
+    platform: linux/amd64
+    init: true
+    environment: &dts-settings
+      DTS_HOST_ADDRESS: dts:8080
+      DTS_TASKHUB: sdk
+    ports:
+      - "127.0.0.1:7072:8000"
+    depends_on:
+      - dts
+    healthcheck:
+      test:
+        - CMD
+        - /app/.venv/bin/python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).close()"
+      interval: 2s
+      timeout: 6s
+      retries: 30
+      start_period: 5s
+
+  worker:
+    build: .
+    image: aca-dts-sdk:local
+    platform: linux/amd64
+    init: true
+    command: ["/app/.venv/bin/python", "-m", "sdk_worker"]
+    environment: *dts-settings
+    depends_on:
+      - dts
+    stop_grace_period: 60s
+
+  dts:
+    image: mcr.microsoft.com/dts/dts-emulator:latest
+    platform: linux/amd64
+    environment:
+      DTS_TASK_HUB_NAMES: sdk
+    ports:
+      - "127.0.0.1:8083:8082"
+
+  tests:
+    build:
+      context: .
+      target: test
+    platform: linux/amd64
+    profiles: [test]
+    init: true
+    environment:
+      DURABLE_TEST_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+      worker:
+        condition: service_started

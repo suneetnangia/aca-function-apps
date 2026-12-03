@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspaces/aca-function-apps:cached
+    command: sleep infinity
+    depends_on:
+      - dts
+      - azurite
+
+  dts:
+    image: mcr.microsoft.com/dts/dts-emulator:latest
+    environment:
+      DTS_TASK_HUB_NAMES: default,sdk
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data
+    volumes:
+      - azurite-data:/data
+
+volumes:
+  azurite-data:
